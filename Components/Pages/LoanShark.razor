@@ -1,0 +1,118 @@
+﻿@page "/loanshark"
+@using MortgageCalculator.Helpers
+
+<div class="container my-3">
+    <h3>Loan Shark</h3>
+    <p>
+        If you’ve been thinking about borrowing money and are curious to see what payments would look like before you apply,
+        a loan calculator can be an ideal tool to help you figure this out.
+    </p>
+    <p class="description">
+        Loan Shark’s loan calculator was designed to help borrowers calculate amortized loans. These are mortgages,
+        auto loans, student loans and other types of personal loans that are paid off in regular installments over time,
+        with fixed payments covering both the principal amount and interest. Our calculator shows you the total cost of a loan,
+        expressed as the annual percentage rate, or APR. Enter the loan amount, term and interest rate in the fields below and
+        click calculate to see your personalized results.
+    </p>
+
+    <div class="row">
+        <div class="col-12 col-md-6 loanForm">
+            <EditForm EditContext="editContext" OnValidSubmit="HandleSubmit">
+                <DataAnnotationsValidator />
+                <div class="row gy-2">
+                    <div class="col-12">
+                        <label for="purchaseAmount" class="form-label">Purchase Amount:</label>
+                        <InputNumber @bind-Value="Loan.PurchaseAmount" class="form-control" step="100" />
+                        <ValidationMessage For="() => Loan.PurchaseAmount" />
+                    </div>
+                    <div class="col-12">
+                        <label for="loanTerm" class="form-label">Loan Term in Year:</label>
+                        <InputNumber @bind-Value="Loan.Term" class="form-control" min="1" />
+                        <ValidationMessage For="() => Loan.Term" />
+                    </div>
+                    <div class="col-12">
+                        <label for="loanRate" class="form-label">Rate:</label>
+                        <InputNumber @bind-Value="Loan.Rate" class="form-control" min="1" step=".1" />
+                        <ValidationMessage For="() => Loan.Rate" />
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-primary mt-3">Calculate</button>
+                    </div>
+                </div>
+            </EditForm>
+        </div>
+        <div class="col-12 col-md-6 d-flex flex-column justify-content-between px-4 mt-4 mt-md-0">
+            <div class="paymentTitle">
+                <p>Monthly Title</p>
+            </div>
+            <div class="display-1 payment">
+                @Loan.Payment.ToString("C");
+            </div>
+            <div class="row border border-1 g-0 p-3">
+                <div class="col-6">
+                    <label class="text-start">Purchase Amount</label>
+                </div>
+                <div class="col-6">
+                    @Loan.PurchaseAmount.ToString("C");
+                </div>
+                <div class="col-6">
+                    <label class="text-start">Total Interest</label>
+                </div>
+                <div class="col-6">
+                    @Loan.TotalInterest.ToString("C");
+                </div>
+                <div class="col-6">
+                    <label class="text-start">Total Cost</label>
+                </div>
+                <div class="col-6 total-cost">
+                    @Loan.TotalCost.ToString("C");
+                </div>
+            </div>
+            <div class="text-end mt-2">
+                <button class="btn btn-primary" @onclick="ShowScheduleToggle">@buttonText</button>
+            </div>
+        </div>
+        @if (showSchedule)
+        {
+            <div class="col-12 fade-in">
+                <PaymentSchedule Payments="Loan.Payments" />
+            </div>
+        }
+    </div>
+</div>
+
+
+@code {
+    private Loan Loan = new();
+    private EditContext? editContext;
+    private bool showSchedule = false;
+    private string buttonText = "Show Schedule";
+
+    protected override void OnInitialized()
+    {
+        editContext = new EditContext(Loan);
+        Loan.PurchaseAmount = 25000;
+        Loan.Term = 5;
+        Loan.Rate = 5.0;
+    }
+
+    private void HandleSubmit()
+    {
+        //Loan.Payment = LoanUtils.CalcPayment(Loan.PurchaseAmount, Loan.Rate, Loan.Term);
+        Loan = LoanUtils.GetPayments(Loan);
+    }
+
+    private void ShowScheduleToggle()
+    {
+        if (showSchedule)
+        {
+            showSchedule = false;
+            buttonText = "Show Schedule";
+        }
+        else
+        {
+            showSchedule = true;
+            buttonText = "Hide Schedule";
+        }
+    }
+}
